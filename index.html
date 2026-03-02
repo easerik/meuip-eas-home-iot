@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html class="scroll-smooth" lang="pt-BR">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <meta http-equiv="X-Content-Type-Options" content="nosniff">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <title>Meu IP - EAS Home IoT</title>
+    <meta name="description" content="Descubra seu endereço IP público, localização, ISP, diagnóstico IPv6 e muito mais.">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
+        rel="stylesheet">
+
+    <!-- Tailwind & Icons -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js" integrity="sha384-ZBvlAMcOinSpqbKp+h0PpJxrDWCO8veRjvEhIc+Wg2Um8ZUKrbyNtJChA7FhNtCF" crossorigin="anonymous"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        surface: '#EAEAE5',
+                    },
+                    animation: {
+                        'spin-slow': 'spin 8s linear infinite',
+                    },
+                }
+            }
+        }
+    </script>
+
+    <!-- Theme init (runs before body to prevent flash) -->
+    <script>
+        (function(){
+            var s = localStorage.getItem('meuip-theme');
+            var d = (!s && window.matchMedia('(prefers-color-scheme:dark)').matches) || s==='dark';
+            if(d) document.documentElement.setAttribute('data-theme','dark');
+        })();
+    </script>
+
+    <style>
+        /* ===== Theme Transition ===== */
+        body, header, footer, section, #theme-toggle {
+            transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #EAEAE5;
+            color: #1C1C1C;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        [data-theme="dark"] body {
+            background-color: #0c0a09;
+            color: #fafaf9;
+        }
+
+        /* Noise grain overlay */
+        .noise {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0.03;
+            pointer-events: none;
+            z-index: 9999;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+        }
+
+        /* Reveal animations */
+        .reveal {
+            opacity: 0;
+            transform: translateY(2rem);
+            transition: all 1s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .delay-100 { transition-delay: 0.1s; }
+        .delay-200 { transition-delay: 0.2s; }
+        .delay-300 { transition-delay: 0.3s; }
+        .delay-400 { transition-delay: 0.4s; }
+        .delay-500 { transition-delay: 0.5s; }
+        .delay-600 { transition-delay: 0.6s; }
+
+        /* Dark mode overrides */
+        [data-theme="dark"] .bg-white\/40 { background-color: rgba(28,25,23,0.6) !important; }
+        [data-theme="dark"] .border-stone-300 { border-color: #44403c !important; }
+        [data-theme="dark"] .border-stone-200 { border-color: #44403c !important; }
+        [data-theme="dark"] .text-stone-900 { color: #fafaf9 !important; }
+        [data-theme="dark"] .text-stone-700 { color: #d6d3d1 !important; }
+        [data-theme="dark"] .text-stone-500 { color: #a8a29e !important; }
+        [data-theme="dark"] .bg-stone-50 { background-color: rgba(28,25,23,0.6) !important; }
+        [data-theme="dark"] .bg-stone-100 { background-color: rgba(28,25,23,0.8) !important; }
+        [data-theme="dark"] .bg-stone-200 { background-color: #292524 !important; }
+        [data-theme="dark"] .bg-stone-900 { background-color: #1c1917 !important; }
+
+        /* Meu IP dark mode specifics */
+        [data-theme="dark"] .meuip-gradient { background: linear-gradient(to right, rgba(13,148,136,0.08), rgba(28,25,23,0.6)) !important; }
+        [data-theme="dark"] .meuip-card { background-color: rgba(28,25,23,0.6) !important; border-color: #44403c !important; }
+        [data-theme="dark"] #meuip-ip-card { background-color: rgba(13,148,136,0.08) !important; border-color: rgba(20,184,166,0.3) !important; }
+        [data-theme="dark"] .meuip-badge-ok { background: rgba(34,197,94,0.15) !important; color: #4ade80 !important; }
+        [data-theme="dark"] .meuip-badge-warn { background: rgba(234,179,8,0.15) !important; color: #facc15 !important; }
+        [data-theme="dark"] .meuip-badge-no { background: rgba(120,113,108,0.2) !important; color: #a8a29e !important; }
+        [data-theme="dark"] #meuip-lookup-result { background-color: rgba(13,148,136,0.08) !important; border-color: rgba(20,184,166,0.2) !important; }
+        [data-theme="dark"] #meuip-copy-btn { background-color: #292524 !important; border-color: #44403c !important; color: #d6d3d1 !important; }
+        [data-theme="dark"] #meuip-copy-btn:hover { background-color: #44403c !important; }
+        [data-theme="dark"] #meuip-btn-v4.bg-stone-200, [data-theme="dark"] #meuip-btn-v6.bg-stone-200 { background-color: #292524 !important; color: #a8a29e !important; }
+        [data-theme="dark"] #meuip-ip-main.text-stone-900 { color: #e7e5e4 !important; }
+        [data-theme="dark"] #meuip-ip-main.text-stone-400 { color: #78716c !important; }
+        [data-theme="dark"] #meuip-lookup-input { background-color: rgba(28,25,23,0.8) !important; border-color: #44403c !important; color: #fafaf9 !important; }
+        [data-theme="dark"] #meuip-lookup-btn { background-color: #fafaf9 !important; color: #0c0a09 !important; }
+        [data-theme="dark"] #meuip-lookup-btn:hover { background-color: #d6d3d1 !important; }
+
+        /* Theme toggle */
+        [data-theme="dark"] #theme-toggle { border-color: #44403c !important; }
+        [data-theme="dark"] #theme-toggle:hover { background-color: #292524 !important; }
+
+        /* Header dark mode */
+        [data-theme="dark"] header { background-color: rgba(12,10,9,0.95) !important; border-color: #44403c !important; }
+    </style>
+</head>
+
+<body class="antialiased min-h-screen selection:bg-stone-800 selection:text-white relative">
+
+    <div class="noise"></div>
+
+    <!-- Header -->
+    <header class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-stone-300">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-8 h-8 bg-stone-900 rounded-lg flex items-center justify-center">
+                    <iconify-icon icon="solar:global-bold" class="text-white text-lg"></iconify-icon>
+                </div>
+                <div>
+                    <h1 class="text-sm font-bold tracking-tight text-stone-900 leading-none">Meu IP</h1>
+                    <span class="text-[10px] font-mono text-stone-400 uppercase tracking-wider">EAS Home IoT</span>
+                </div>
+            </div>
+            <button id="theme-toggle" onclick="toggleTheme()"
+                class="w-9 h-9 rounded-full border border-stone-300 flex items-center justify-center hover:bg-stone-100 transition-all"
+                title="Alternar tema">
+                <iconify-icon id="theme-icon" icon="solar:sun-bold" class="text-base text-stone-600"></iconify-icon>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-5xl mx-auto">
+        <div class="bg-white/60 border-x border-stone-300 min-h-screen">
+
+            <!-- Meu IP Header -->
+            <div class="p-6 md:p-8 border-b border-stone-300 bg-gradient-to-r from-teal-50/80 to-stone-50/80 backdrop-blur-sm meuip-gradient">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <span class="text-xs font-mono uppercase text-teal-600 block mb-1 font-medium">Rede</span>
+                        <h2 class="text-2xl md:text-3xl font-semibold tracking-tight text-stone-900">Meu IP</h2>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <button onclick="loadMeuIPData()" id="meuip-refresh-btn"
+                            class="bg-stone-200 text-stone-700 px-4 py-2 text-xs uppercase tracking-wider rounded-full hover:bg-stone-300 transition-all font-bold shadow-sm flex items-center gap-2">
+                            <iconify-icon icon="solar:refresh-bold" class="text-sm" id="meuip-refresh-icon"></iconify-icon>
+                            Atualizar
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Loading state -->
+            <div id="meuip-loading" class="p-16 text-center">
+                <div class="inline-flex items-center gap-3">
+                    <iconify-icon icon="solar:global-bold-duotone" class="text-2xl text-teal-500 animate-spin-slow"></iconify-icon>
+                    <span class="text-sm font-medium text-stone-500">Detectando seu IP...</span>
+                </div>
+            </div>
+
+            <!-- Meu IP data container -->
+            <div id="meuip-data" class="hidden">
+
+                <!-- Main IP Card -->
+                <div class="border-b border-stone-300 p-8 md:p-10 bg-white/40 reveal">
+                    <div class="flex flex-col items-center text-center">
+                        <span class="text-[10px] font-mono uppercase tracking-widest text-stone-500 mb-2">Seu Endereço IP</span>
+                        <div id="meuip-ip-card" class="bg-teal-50/80 border border-teal-200 rounded-2xl px-4 md:px-8 py-5 mb-4 max-w-full overflow-hidden">
+                            <div id="meuip-ip-main" class="text-lg sm:text-2xl md:text-4xl font-bold tracking-tight text-stone-900 font-mono break-all">--</div>
+                        </div>
+                        <div class="flex items-center gap-2 mb-3">
+                            <button onclick="switchIPView('v4')" id="meuip-btn-v4" class="px-3 py-1 text-xs font-bold uppercase tracking-wider rounded-full transition-all cursor-pointer bg-stone-200 text-stone-500">IPv4</button>
+                            <button onclick="switchIPView('v6')" id="meuip-btn-v6" class="px-3 py-1 text-xs font-bold uppercase tracking-wider rounded-full transition-all cursor-pointer bg-stone-200 text-stone-500">IPv6</button>
+                            <button onclick="copyIP()" id="meuip-copy-btn" class="px-4 py-1.5 text-xs font-medium uppercase tracking-wider rounded-full border border-stone-300 bg-white text-stone-600 hover:bg-stone-100 transition-all flex items-center gap-1.5">
+                                <iconify-icon icon="solar:copy-bold" class="text-sm" id="meuip-copy-icon"></iconify-icon>
+                                <span id="meuip-copy-text">Copiar</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Info Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-2 border-b border-stone-300">
+
+                    <!-- Location Card -->
+                    <div class="p-6 md:p-8 border-b md:border-b-0 md:border-r border-stone-300 bg-white/40 reveal delay-100">
+                        <div class="flex items-center gap-2 mb-4">
+                            <iconify-icon icon="solar:map-point-bold-duotone" class="text-lg text-teal-500"></iconify-icon>
+                            <span class="text-[10px] font-mono uppercase tracking-widest text-stone-500 font-medium">Localização</span>
+                        </div>
+                        <div class="space-y-2.5 text-sm">
+                            <div class="flex justify-between">
+                                <span class="text-stone-500">País</span>
+                                <span class="font-medium text-stone-900"><span id="meuip-flag"></span> <span id="meuip-country">--</span> <span id="meuip-country-code" class="text-stone-400 text-xs">(--)</span></span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-stone-500">Estado</span>
+                                <span class="font-medium text-stone-900"><span id="meuip-region">--</span> <span id="meuip-region-code" class="text-stone-400 text-xs"></span></span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-stone-500">Cidade</span>
+                                <span id="meuip-city" class="font-medium text-stone-900">--</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-stone-500">CEP</span>
+                                <span id="meuip-zip" class="font-medium text-stone-900 font-mono">--</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-stone-500">Coordenadas</span>
+                                <span class="font-medium text-stone-900 font-mono text-xs"><span id="meuip-lat">--</span>, <span id="meuip-lon">--</span></span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-stone-500">Timezone</span>
+                                <span id="meuip-tz" class="font-medium text-stone-900 text-xs">--</span>
+                            </div>
+                        </div>
+                        <div id="meuip-map" class="mt-4 rounded-lg overflow-hidden border border-stone-200 h-64 bg-stone-100">
+                            <div class="w-full h-full flex items-center justify-center text-xs text-stone-400">Carregando mapa...</div>
+                        </div>
+                    </div>
+
+                    <!-- Network / ISP Card -->
+                    <div class="p-6 md:p-8 bg-white/40 reveal delay-200">
+                        <div class="flex items-center gap-2 mb-4">
+                            <iconify-icon icon="solar:server-bold-duotone" class="text-lg text-teal-500"></iconify-icon>
+                            <span class="text-[10px] font-mono uppercase tracking-widest text-stone-500 font-medium">Rede / ISP</span>
+                        </div>
+                        <div class="space-y-2.5 text-sm">
+                            <div class="flex justify-between">
+                                <span class="text-stone-500">ISP</span>
+                                <span id="meuip-isp" class="font-medium text-stone-900">--</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-stone-500">Organização</span>
+                                <span id="meuip-org" class="font-medium text-stone-900 text-right text-xs max-w-[60%] truncate">--</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-stone-500">AS</span>
+                                <span id="meuip-as" class="font-medium text-stone-900 font-mono text-xs">--</span>
+                            </div>
+                            <div class="flex flex-wrap gap-2 mt-3">
+                                <span id="meuip-badge-mobile" class="meuip-badge-no px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider rounded-full bg-stone-100 text-stone-400">Mobile</span>
+                                <span id="meuip-badge-proxy" class="meuip-badge-no px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider rounded-full bg-stone-100 text-stone-400">Proxy/VPN</span>
+                                <span id="meuip-badge-hosting" class="meuip-badge-no px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider rounded-full bg-stone-100 text-stone-400">Hosting</span>
+                            </div>
+                        </div>
+
+                        <!-- DNS Section -->
+                        <div class="mt-6 pt-5 border-t border-stone-200">
+                            <div class="flex items-center gap-2 mb-3">
+                                <iconify-icon icon="solar:link-bold-duotone" class="text-lg text-teal-500"></iconify-icon>
+                                <span class="text-[10px] font-mono uppercase tracking-widest text-stone-500 font-medium">DNS Reverso</span>
+                            </div>
+                            <div id="meuip-dns" class="text-sm font-mono text-stone-700 break-all bg-stone-50 rounded-lg px-3 py-2 border border-stone-200 meuip-card">--</div>
+                        </div>
+
+                        <!-- Request Section -->
+                        <div class="mt-6 pt-5 border-t border-stone-200">
+                            <div class="flex items-center gap-2 mb-3">
+                                <iconify-icon icon="solar:document-text-bold-duotone" class="text-lg text-teal-500"></iconify-icon>
+                                <span class="text-[10px] font-mono uppercase tracking-widest text-stone-500 font-medium">Request Info</span>
+                            </div>
+                            <div class="space-y-2 text-sm">
+                                <div>
+                                    <span class="text-stone-500 text-xs">User-Agent</span>
+                                    <div id="meuip-ua" class="font-mono text-xs text-stone-700 break-all mt-0.5">--</div>
+                                </div>
+                                <div class="flex gap-4">
+                                    <div>
+                                        <span class="text-stone-500 text-xs">Idioma</span>
+                                        <div id="meuip-lang" class="font-mono text-xs text-stone-700 mt-0.5">--</div>
+                                    </div>
+                                    <div>
+                                        <span class="text-stone-500 text-xs">Protocolo</span>
+                                        <div id="meuip-proto" class="font-mono text-xs text-stone-700 mt-0.5 uppercase">--</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Cloudflare Bar -->
+                <div class="border-b border-stone-300 p-5 md:px-8 bg-white/40 reveal delay-300">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <iconify-icon icon="simple-icons:cloudflare" class="text-lg text-orange-500"></iconify-icon>
+                            <span class="text-[10px] font-mono uppercase tracking-widest text-stone-500 font-medium">Cloudflare</span>
+                        </div>
+                        <div class="flex items-center gap-4 text-sm font-mono">
+                            <span class="text-stone-500">País: <span id="meuip-cf-country" class="text-stone-900 font-medium">--</span></span>
+                            <span class="text-stone-300">|</span>
+                            <span class="text-stone-500">Ray: <span id="meuip-cf-ray" class="text-stone-900 font-medium">--</span></span>
+                            <span class="text-stone-300 hidden sm:inline">|</span>
+                            <span id="meuip-cf-dc" class="text-teal-600 font-medium hidden sm:inline">--</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- IPv6 Diagnostic -->
+                <div class="border-b border-stone-300 p-6 md:p-8 bg-white/40 reveal delay-400">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="flex items-center gap-2">
+                            <iconify-icon icon="solar:shield-check-bold-duotone" class="text-lg text-teal-500"></iconify-icon>
+                            <span class="text-[10px] font-mono uppercase tracking-widest text-stone-500 font-medium">Diagnóstico IPv6</span>
+                        </div>
+                        <span id="meuip-diag-score" class="text-lg font-bold text-stone-900 font-mono">--/10</span>
+                    </div>
+                    <div class="w-full bg-stone-200 rounded-full h-3 mb-4 overflow-hidden">
+                        <div id="meuip-diag-bar" class="h-3 rounded-full transition-all duration-700 bg-yellow-400" style="width: 0%"></div>
+                    </div>
+                    <div id="meuip-diag-rating" class="text-sm font-medium text-stone-700 mb-2">--</div>
+                    <div id="meuip-diag-tip" class="text-xs text-stone-500 mb-4">--</div>
+                    <div class="flex flex-wrap gap-2">
+                        <a href="https://test-ipv6.com" target="_blank" rel="noopener noreferrer" class="text-[10px] font-mono uppercase tracking-wider text-teal-600 hover:text-teal-800 underline">test-ipv6.com</a>
+                        <a href="https://ipv6-test.com" target="_blank" rel="noopener noreferrer" class="text-[10px] font-mono uppercase tracking-wider text-teal-600 hover:text-teal-800 underline">ipv6-test.com</a>
+                        <a href="https://nic.br" target="_blank" rel="noopener noreferrer" class="text-[10px] font-mono uppercase tracking-wider text-teal-600 hover:text-teal-800 underline">nic.br</a>
+                    </div>
+                </div>
+
+                <!-- IP Lookup -->
+                <div class="border-b border-stone-300 p-6 md:p-8 bg-white/40 reveal delay-500">
+                    <div class="flex items-center gap-2 mb-4">
+                        <iconify-icon icon="solar:magnifer-bold-duotone" class="text-lg text-teal-500"></iconify-icon>
+                        <span class="text-[10px] font-mono uppercase tracking-widest text-stone-500 font-medium">Consultar IP</span>
+                    </div>
+                    <div class="flex flex-col sm:flex-row gap-3">
+                        <input type="text" id="meuip-lookup-input" placeholder="Ex: 8.8.8.8" class="flex-1 px-4 py-2.5 text-sm font-mono border border-stone-300 rounded-lg bg-white/80 text-stone-900 focus:outline-none focus:border-teal-500">
+                        <button onclick="lookupIP()" id="meuip-lookup-btn" class="px-6 py-2.5 text-sm font-medium bg-stone-900 text-white rounded-lg hover:bg-stone-800 transition-colors flex items-center justify-center gap-2">
+                            <iconify-icon icon="solar:magnifer-bold" class="text-sm"></iconify-icon>
+                            Consultar
+                        </button>
+                    </div>
+                    <div id="meuip-lookup-error" class="hidden mt-3 p-3 bg-red-50 border border-red-200 rounded-lg text-sm text-red-600"></div>
+                    <div id="meuip-lookup-result" class="hidden mt-4 p-5 bg-teal-50/60 border border-teal-200 rounded-lg">
+                        <div class="flex items-center gap-2 mb-3">
+                            <span id="meuip-lookup-ip" class="text-lg font-bold font-mono text-stone-900">--</span>
+                            <span id="meuip-lookup-dns-val" class="text-xs font-mono text-stone-500 truncate max-w-[200px]"></span>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1.5 text-sm">
+                            <div class="flex justify-between"><span class="text-stone-500">País</span><span id="meuip-lookup-country" class="font-medium text-stone-900">--</span></div>
+                            <div class="flex justify-between"><span class="text-stone-500">Estado</span><span id="meuip-lookup-region" class="font-medium text-stone-900">--</span></div>
+                            <div class="flex justify-between"><span class="text-stone-500">Cidade</span><span id="meuip-lookup-city" class="font-medium text-stone-900">--</span></div>
+                            <div class="flex justify-between"><span class="text-stone-500">ISP</span><span id="meuip-lookup-isp" class="font-medium text-stone-900">--</span></div>
+                            <div class="flex justify-between"><span class="text-stone-500">Org</span><span id="meuip-lookup-org" class="font-medium text-stone-900 text-right text-xs max-w-[60%] truncate">--</span></div>
+                            <div class="flex justify-between"><span class="text-stone-500">AS</span><span id="meuip-lookup-as" class="font-medium text-stone-900 font-mono text-xs">--</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Summary Bar -->
+                <div class="bg-stone-900 text-white p-8 md:p-10 reveal delay-600">
+                    <div class="flex items-center justify-between mb-6">
+                        <span class="text-[10px] font-mono uppercase tracking-widest text-stone-400">Resumo da Conexão</span>
+                        <span id="meuip-updated" class="text-[10px] font-mono text-stone-500"></span>
+                    </div>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
+                        <div>
+                            <div id="meuip-sum-v4" class="text-2xl font-bold text-emerald-400">--</div>
+                            <div class="text-xs font-mono text-stone-400 uppercase mt-1">IPv4</div>
+                        </div>
+                        <div>
+                            <div id="meuip-sum-v6" class="text-2xl font-bold text-stone-500">--</div>
+                            <div class="text-xs font-mono text-stone-400 uppercase mt-1">IPv6</div>
+                        </div>
+                        <div>
+                            <div id="meuip-sum-country" class="text-2xl font-bold text-teal-400">--</div>
+                            <div class="text-xs font-mono text-stone-400 uppercase mt-1">País</div>
+                        </div>
+                        <div>
+                            <div id="meuip-sum-dc" class="text-2xl font-bold text-orange-400">--</div>
+                            <div class="text-xs font-mono text-stone-400 uppercase mt-1">Datacenter</div>
+                        </div>
+                    </div>
+                </div>
+
+            </div><!-- /meuip-data -->
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="max-w-5xl mx-auto border-x border-t border-stone-300 bg-white/40 py-4 px-6 text-center">
+        <span class="text-[10px] font-mono uppercase tracking-widest text-stone-400">EAS Home IoT</span>
+    </footer>
+
+    <script>
+        // ========== Theme Toggle ==========
+        function toggleTheme() {
+            var html = document.documentElement;
+            var isDark = html.getAttribute('data-theme') === 'dark';
+            if (isDark) {
+                html.removeAttribute('data-theme');
+                localStorage.setItem('meuip-theme', 'light');
+            } else {
+                html.setAttribute('data-theme', 'dark');
+                localStorage.setItem('meuip-theme', 'dark');
+            }
+            updateThemeIcon();
+        }
+
+        function updateThemeIcon() {
+            var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+            var icon = document.getElementById('theme-icon');
+            icon.setAttribute('icon', isDark ? 'solar:moon-bold' : 'solar:sun-bold');
+        }
+        updateThemeIcon();
+
+        // ========== Reveal on Scroll ==========
+        var observer = new IntersectionObserver(function(entries) {
+            entries.forEach(function(entry) {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                }
+            });
+        }, { threshold: 0.1, rootMargin: '0px 0px -30px 0px' });
+
+        function observeReveals() {
+            document.querySelectorAll('.reveal:not(.active)').forEach(function(el) { observer.observe(el); });
+        }
+        observeReveals();
+
+        // ========== API Endpoints ==========
+        var MEUIP_API = 'https://n8n.eashomeiot.com.br/webhook/ip';
+        var MEUIP_TEST_API = 'https://n8n.eashomeiot.com.br/webhook/ip/test';
+        var MEUIP_LOOKUP_API = 'https://n8n.eashomeiot.com.br/webhook/ip/lookup';
+
+        // ========== Encoding Fix ==========
+        var _mojibakeMap = null;
+        function fixEncoding(str) {
+            if (!str || typeof str !== 'string') return str;
+            if (!_mojibakeMap) {
+                _mojibakeMap = {};
+                [[0xC2, 0x80, 0xBF], [0xC3, 0x80, 0xBF]].forEach(function(r) {
+                    for (var lo = r[1]; lo <= r[2]; lo++) {
+                        try {
+                            var bytes = new Uint8Array([r[0], lo]);
+                            var gbk = new TextDecoder('gbk', { fatal: true }).decode(bytes);
+                            var utf8 = new TextDecoder('utf-8').decode(bytes);
+                            if (gbk !== utf8 && gbk.length === 1) _mojibakeMap[gbk] = utf8;
+                        } catch (e) {}
+                    }
+                });
+                _mojibakeMap['\u951F'] = '';
+                _mojibakeMap['\u65A4'] = '';
+                _mojibakeMap['\u62F7'] = '';
+            }
+            var out = '';
+            for (var i = 0; i < str.length; i++) {
+                out += _mojibakeMap[str[i]] != null ? _mojibakeMap[str[i]] : str[i];
+            }
+            return out;
+        }
+
+        function countryFlag(code) {
+            if (!code || code.length !== 2) return '';
+            return String.fromCodePoint.apply(null, code.toUpperCase().split('').map(function(c) { return 0x1F1E6 + c.charCodeAt(0) - 65; }));
+        }
+
+        function cfRayToCity(ray) {
+            if (!ray) return '--';
+            var dc = ray.split('-').pop();
+            var map = { GRU: 'Guarulhos/SP', GIG: 'Rio de Janeiro', SSA: 'Salvador', BSB: 'Brasília', CWB: 'Curitiba', POA: 'Porto Alegre', FOR: 'Fortaleza', REC: 'Recife', BEL: 'Belém', MIA: 'Miami', IAD: 'Virginia', EWR: 'New Jersey', LAX: 'Los Angeles', SFO: 'San Francisco', LHR: 'London', FRA: 'Frankfurt', CDG: 'Paris', NRT: 'Tokyo', SIN: 'Singapore' };
+            return map[dc] || dc;
+        }
+
+        function setBadge(id, active) {
+            var el = document.getElementById(id);
+            if (!el) return;
+            el.className = active
+                ? 'meuip-badge-warn px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider rounded-full bg-yellow-100 text-yellow-700'
+                : 'meuip-badge-no px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider rounded-full bg-stone-100 text-stone-400';
+        }
+
+        // ========== Main Data Load ==========
+        function loadMeuIPData() {
+            var ico = document.getElementById('meuip-refresh-icon');
+            if (ico) ico.classList.add('animate-spin');
+
+            var ipPromise = fetch(MEUIP_API).then(function(r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
+            var testPromise = fetch(MEUIP_TEST_API).then(function(r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
+            var v4Promise = fetch('https://api4.ipify.org?format=json').then(function(r) { return r.json(); })
+                .catch(function() { return fetch('https://ipv4.icanhazip.com').then(function(r) { return r.text(); }).then(function(t) { return { ip: t.trim() }; }); })
+                .catch(function() { return null; });
+            var v6Promise = fetch('https://api64.ipify.org?format=json').then(function(r) { return r.json(); })
+                .catch(function() { return fetch('https://ipv6.icanhazip.com').then(function(r) { return r.text(); }).then(function(t) { var ip = t.trim(); return ip.includes(':') ? { ip: ip } : null; }); })
+                .catch(function() { return null; });
+
+            Promise.all([ipPromise, testPromise, v4Promise, v6Promise])
+                .then(function(results) {
+                    var data = results[0];
+                    var diag = results[1];
+                    var extV4 = results[2];
+                    var extV6 = results[3];
+
+                    var ip = data.ip || {};
+                    var loc = data.location || {};
+                    var net = data.network || {};
+                    var dns = data.dns || {};
+                    var req = data.request || {};
+                    var cf = data.cloudflare || {};
+
+                    var v4 = ip.ipv4 || (extV4 && extV4.ip ? extV4.ip : null);
+                    var v6raw = ip.ipv6 || (extV6 && extV6.ip && extV6.ip.includes(':') ? extV6.ip : null);
+
+                    window._meuipV4 = v4;
+                    window._meuipV6 = v6raw;
+
+                    switchIPView(ip.version === 6 ? 'v6' : 'v4');
+
+                    document.getElementById('meuip-flag').textContent = countryFlag(loc.countryCode);
+                    document.getElementById('meuip-country').textContent = fixEncoding(loc.country) || '--';
+                    document.getElementById('meuip-country-code').textContent = loc.countryCode ? '(' + loc.countryCode + ')' : '';
+                    document.getElementById('meuip-region').textContent = fixEncoding(loc.region) || '--';
+                    document.getElementById('meuip-region-code').textContent = loc.regionCode ? '(' + loc.regionCode + ')' : '';
+                    document.getElementById('meuip-city').textContent = fixEncoding(loc.city) || '--';
+                    document.getElementById('meuip-zip').textContent = loc.zip || '--';
+                    document.getElementById('meuip-lat').textContent = loc.latitude != null ? loc.latitude.toFixed(4) : '--';
+                    document.getElementById('meuip-lon').textContent = loc.longitude != null ? loc.longitude.toFixed(4) : '--';
+                    document.getElementById('meuip-tz').textContent = loc.timezone || '--';
+
+                    if (loc.latitude != null && loc.longitude != null) {
+                        var lat = loc.latitude, lon = loc.longitude;
+                        document.getElementById('meuip-map').innerHTML = '<iframe class="w-full h-full border-0" src="https://maps.google.com/maps?q=' + lat + ',' + lon + '&z=14&t=m&output=embed&iwloc=near" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>';
+                    }
+
+                    document.getElementById('meuip-isp').textContent = fixEncoding(net.isp) || '--';
+                    var orgFixed = fixEncoding(net.org) || '--';
+                    if (/[\u4e00-\u9fff]/.test(orgFixed) && net.asName) orgFixed = fixEncoding(net.asName);
+                    document.getElementById('meuip-org').textContent = orgFixed;
+                    document.getElementById('meuip-as').textContent = fixEncoding(net.as) || '--';
+                    setBadge('meuip-badge-mobile', net.isMobile);
+                    setBadge('meuip-badge-proxy', net.isProxy);
+                    setBadge('meuip-badge-hosting', net.isHosting);
+
+                    if (dns.reverse) {
+                        document.getElementById('meuip-dns').textContent = dns.reverse;
+                    } else if (v4) {
+                        document.getElementById('meuip-dns').textContent = 'Consultando...';
+                        fetch(MEUIP_LOOKUP_API + '?ip=' + encodeURIComponent(v4))
+                            .then(function(r) { return r.json(); })
+                            .then(function(lk) {
+                                var rev = lk.dns && lk.dns.reverse;
+                                document.getElementById('meuip-dns').textContent = rev || 'Não disponível';
+                            })
+                            .catch(function() { document.getElementById('meuip-dns').textContent = 'Não disponível'; });
+                    } else {
+                        document.getElementById('meuip-dns').textContent = 'Não disponível';
+                    }
+
+                    document.getElementById('meuip-ua').textContent = req.userAgent || '--';
+                    document.getElementById('meuip-lang').textContent = req.language || '--';
+                    document.getElementById('meuip-proto').textContent = req.protocol || '--';
+
+                    document.getElementById('meuip-cf-country').textContent = cf.country || '--';
+                    var ray = cf.ray || '--';
+                    document.getElementById('meuip-cf-ray').textContent = ray;
+                    document.getElementById('meuip-cf-dc').textContent = cfRayToCity(ray);
+
+                    var dd = diag.diagnostic || {};
+                    document.getElementById('meuip-diag-score').textContent = dd.score || '--/10';
+                    var scoreNum = parseInt(dd.score) || 0;
+                    var bar = document.getElementById('meuip-diag-bar');
+                    bar.style.width = (scoreNum * 10) + '%';
+                    bar.className = 'h-3 rounded-full transition-all duration-700 ' + (scoreNum >= 8 ? 'bg-emerald-400' : scoreNum >= 4 ? 'bg-yellow-400' : 'bg-red-400');
+                    document.getElementById('meuip-diag-rating').textContent = dd.rating || '--';
+                    document.getElementById('meuip-diag-tip').textContent = dd.tip || '';
+
+                    document.getElementById('meuip-sum-v4').textContent = v4 ? v4 : '--';
+                    document.getElementById('meuip-sum-v4').className = 'text-lg md:text-2xl font-bold font-mono break-all ' + (v4 ? 'text-emerald-400' : 'text-stone-500');
+                    document.getElementById('meuip-sum-v6').textContent = v6raw ? 'Sim' : 'Não';
+                    document.getElementById('meuip-sum-v6').className = 'text-2xl font-bold ' + (v6raw ? 'text-emerald-400' : 'text-stone-500');
+                    document.getElementById('meuip-sum-country').textContent = countryFlag(loc.countryCode) + ' ' + (loc.countryCode || '--');
+                    document.getElementById('meuip-sum-dc').textContent = cf.ray ? cf.ray.split('-').pop() : '--';
+
+                    document.getElementById('meuip-updated').textContent = 'Atualizado ' + new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+
+                    document.getElementById('meuip-loading').classList.add('hidden');
+                    document.getElementById('meuip-data').classList.remove('hidden');
+                    setTimeout(observeReveals, 100);
+                })
+                .catch(function(err) {
+                    console.error('Meu IP erro:', err);
+                    document.getElementById('meuip-loading').innerHTML = '<div class="inline-flex items-center gap-3"><iconify-icon icon="solar:danger-triangle-bold" class="text-2xl text-red-500"></iconify-icon><span class="text-sm font-medium text-stone-500">Erro ao detectar IP. <button onclick="loadMeuIPData()" class="underline text-stone-700 hover:text-stone-900">Tentar novamente</button></span></div>';
+                })
+                .finally(function() {
+                    if (ico) ico.classList.remove('animate-spin');
+                });
+        }
+
+        // ========== IP View Toggle ==========
+        function switchIPView(version) {
+            var v4 = window._meuipV4 || null;
+            var v6 = window._meuipV6 || null;
+            var btnV4 = document.getElementById('meuip-btn-v4');
+            var btnV6 = document.getElementById('meuip-btn-v6');
+            var mainEl = document.getElementById('meuip-ip-main');
+
+            if (version === 'v6') {
+                mainEl.textContent = v6 || 'Não detectado';
+                if (v6) { mainEl.classList.remove('text-stone-400'); mainEl.classList.add('text-stone-900'); }
+                else { mainEl.classList.remove('text-stone-900'); mainEl.classList.add('text-stone-400'); }
+                btnV6.className = 'px-3 py-1 text-xs font-bold uppercase tracking-wider rounded-full transition-all cursor-pointer bg-teal-500 text-white';
+                btnV4.className = 'px-3 py-1 text-xs font-bold uppercase tracking-wider rounded-full transition-all cursor-pointer bg-stone-200 text-stone-500';
+                window._meuipSelected = 'v6';
+            } else {
+                mainEl.textContent = v4 || 'Não detectado';
+                if (v4) { mainEl.classList.remove('text-stone-400'); mainEl.classList.add('text-stone-900'); }
+                else { mainEl.classList.remove('text-stone-900'); mainEl.classList.add('text-stone-400'); }
+                btnV4.className = 'px-3 py-1 text-xs font-bold uppercase tracking-wider rounded-full transition-all cursor-pointer bg-teal-500 text-white';
+                btnV6.className = 'px-3 py-1 text-xs font-bold uppercase tracking-wider rounded-full transition-all cursor-pointer bg-stone-200 text-stone-500';
+                window._meuipSelected = 'v4';
+            }
+        }
+
+        // ========== Copy IP ==========
+        function copyIP() {
+            var ip = document.getElementById('meuip-ip-main').textContent;
+            if (!ip || ip === '--' || ip === 'Não detectado') return;
+            navigator.clipboard.writeText(ip).then(function() {
+                var txt = document.getElementById('meuip-copy-text');
+                var icon = document.getElementById('meuip-copy-icon');
+                txt.textContent = 'Copiado!';
+                icon.setAttribute('icon', 'solar:check-circle-bold');
+                setTimeout(function() { txt.textContent = 'Copiar'; icon.setAttribute('icon', 'solar:copy-bold'); }, 2000);
+            });
+        }
+
+        // ========== IP Lookup ==========
+        function lookupIP() {
+            var input = document.getElementById('meuip-lookup-input');
+            var resultEl = document.getElementById('meuip-lookup-result');
+            var errorEl = document.getElementById('meuip-lookup-error');
+            var btn = document.getElementById('meuip-lookup-btn');
+            resultEl.classList.add('hidden');
+            errorEl.classList.add('hidden');
+
+            var ip = (input.value || '').trim();
+            if (!ip) { errorEl.textContent = 'Digite um IP para consultar.'; errorEl.classList.remove('hidden'); return; }
+
+            btn.disabled = true;
+            btn.classList.add('opacity-50');
+
+            fetch(MEUIP_LOOKUP_API + '?ip=' + encodeURIComponent(ip))
+                .then(function(r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+                .then(function(data) {
+                    if (data.error) { errorEl.textContent = data.error; errorEl.classList.remove('hidden'); return; }
+                    var loc = data.location || {};
+                    var net = data.network || {};
+                    var dns = data.dns || {};
+                    document.getElementById('meuip-lookup-ip').textContent = data.ip || ip;
+                    document.getElementById('meuip-lookup-dns-val').textContent = dns.reverse ? '(' + dns.reverse + ')' : '';
+                    document.getElementById('meuip-lookup-country').textContent = (loc.countryCode ? countryFlag(loc.countryCode) + ' ' : '') + (fixEncoding(loc.country) || '--');
+                    document.getElementById('meuip-lookup-region').textContent = fixEncoding(loc.region) || '--';
+                    document.getElementById('meuip-lookup-city').textContent = fixEncoding(loc.city) || '--';
+                    document.getElementById('meuip-lookup-isp').textContent = fixEncoding(net.isp) || '--';
+                    document.getElementById('meuip-lookup-org').textContent = fixEncoding(net.org) || '--';
+                    document.getElementById('meuip-lookup-as').textContent = fixEncoding(net.as) || '--';
+                    resultEl.classList.remove('hidden');
+                })
+                .catch(function() { errorEl.textContent = 'Erro ao consultar IP. Verifique se o IP é válido.'; errorEl.classList.remove('hidden'); })
+                .finally(function() { btn.disabled = false; btn.classList.remove('opacity-50'); });
+        }
+
+        document.getElementById('meuip-lookup-input').addEventListener('keydown', function(e) { if (e.key === 'Enter') lookupIP(); });
+
+        // ========== Init ==========
+        loadMeuIPData();
+        setInterval(loadMeuIPData, 5 * 60 * 1000);
+    </script>
+
+</body>
+</html>
