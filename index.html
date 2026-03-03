@@ -99,19 +99,125 @@
         .delay-500 { transition-delay: 0.5s; }
         .delay-600 { transition-delay: 0.6s; }
 
-        /* Dark mode overrides */
+        /* Beam button */
+        .btn-beam {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-beam::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg,
+                transparent,
+                rgba(255, 255, 255, 0.2),
+                transparent);
+            transition: left 0.5s;
+        }
+
+        .btn-beam:hover::before {
+            left: 100%;
+        }
+
+        /* Marquee */
+        @keyframes marquee {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        .animate-marquee {
+            display: flex;
+            width: max-content;
+            animation: marquee 35s linear infinite;
+        }
+
+        /* Float animation */
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-12px); }
+        }
+
+        .animate-float {
+            animation: float 6s ease-in-out infinite;
+        }
+
+        /* Grid background */
+        .bg-grid {
+            background-size: 40px 40px;
+            background-image:
+                linear-gradient(to right, rgba(0, 0, 0, 0.03) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(0, 0, 0, 0.03) 1px, transparent 1px);
+        }
+
+        [data-theme="dark"] .bg-grid {
+            background-image:
+                linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #EAEAE5; }
+        ::-webkit-scrollbar-thumb { background: #d6d3d1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #a8a29e; }
+
+        [data-theme="dark"] ::-webkit-scrollbar-track { background: #0c0a09; }
+        [data-theme="dark"] ::-webkit-scrollbar-thumb { background: #44403c; }
+        [data-theme="dark"] ::-webkit-scrollbar-thumb:hover { background: #57534e; }
+
+        /* ===== Dark Mode Global Overrides ===== */
+        [data-theme="dark"] .bg-\[#EAEAE5\] { background-color: #0c0a09 !important; }
+        [data-theme="dark"] .bg-white\/60 { background-color: rgba(28,25,23,0.6) !important; }
         [data-theme="dark"] .bg-white\/40 { background-color: rgba(28,25,23,0.6) !important; }
-        [data-theme="dark"] .border-stone-300 { border-color: #44403c !important; }
-        [data-theme="dark"] .border-stone-200 { border-color: #44403c !important; }
+        [data-theme="dark"] .bg-white\/95 { background-color: rgba(12,10,9,0.95) !important; }
+        [data-theme="dark"] .bg-stone-100\/50 { background-color: rgba(28,25,23,0.5) !important; }
+
+        /* Text */
         [data-theme="dark"] .text-stone-900 { color: #fafaf9 !important; }
+        [data-theme="dark"] .text-stone-800 { color: #e7e5e4 !important; }
         [data-theme="dark"] .text-stone-700 { color: #d6d3d1 !important; }
-        [data-theme="dark"] .text-stone-500 { color: #a8a29e !important; }
+        [data-theme="dark"] .text-stone-600 { color: #a8a29e !important; }
+        [data-theme="dark"] .text-stone-500 { color: #78716c !important; }
+
+        /* Borders */
+        [data-theme="dark"] .border-stone-300 { border-color: #44403c !important; }
+        [data-theme="dark"] .border-stone-200 { border-color: #292524 !important; }
+        [data-theme="dark"] .border-stone-700 { border-color: #292524 !important; }
+
+        /* Shadows */
+        [data-theme="dark"] .shadow-stone-200 { --tw-shadow-color: rgba(0,0,0,0.5) !important; }
+
+        /* Hover */
+        [data-theme="dark"] .hover\:bg-stone-300:hover { background-color: #44403c !important; }
+        [data-theme="dark"] .hover\:bg-stone-200:hover { background-color: #44403c !important; }
+
+        /* Hero blobs */
+        [data-theme="dark"] .from-stone-200.to-transparent { opacity: 0.15 !important; }
+        [data-theme="dark"] .from-white.to-stone-300\/50 { opacity: 0.1 !important; }
+
+        /* Noise */
+        [data-theme="dark"] .noise { filter: invert(1); opacity: 0.02; }
+
+        /* Grid guide lines */
+        [data-theme="dark"] .border-r.border-stone-300.h-full { border-color: #292524 !important; }
+
+        /* Footer */
+        [data-theme="dark"] footer { background-color: #0c0a09 !important; border-color: #292524 !important; }
+
+        /* Theme toggle */
+        [data-theme="dark"] #theme-toggle { border-color: #44403c !important; }
+        [data-theme="dark"] #theme-toggle:hover { background-color: #292524 !important; }
+
+        /* Backgrounds */
         [data-theme="dark"] .bg-stone-50 { background-color: rgba(28,25,23,0.6) !important; }
         [data-theme="dark"] .bg-stone-100 { background-color: rgba(28,25,23,0.8) !important; }
         [data-theme="dark"] .bg-stone-200 { background-color: #292524 !important; }
-        [data-theme="dark"] .bg-stone-900 { background-color: #1c1917 !important; }
 
-        /* Meu IP dark mode specifics */
+        /* Meu IP specific dark mode */
         [data-theme="dark"] .meuip-gradient { background: linear-gradient(to right, rgba(13,148,136,0.08), rgba(28,25,23,0.6)) !important; }
         [data-theme="dark"] .meuip-card { background-color: rgba(28,25,23,0.6) !important; border-color: #44403c !important; }
         [data-theme="dark"] #meuip-ip-card { background-color: rgba(13,148,136,0.08) !important; border-color: rgba(20,184,166,0.3) !important; }
@@ -127,13 +233,6 @@
         [data-theme="dark"] #meuip-lookup-input { background-color: rgba(28,25,23,0.8) !important; border-color: #44403c !important; color: #fafaf9 !important; }
         [data-theme="dark"] #meuip-lookup-btn { background-color: #fafaf9 !important; color: #0c0a09 !important; }
         [data-theme="dark"] #meuip-lookup-btn:hover { background-color: #d6d3d1 !important; }
-
-        /* Theme toggle */
-        [data-theme="dark"] #theme-toggle { border-color: #44403c !important; }
-        [data-theme="dark"] #theme-toggle:hover { background-color: #292524 !important; }
-
-        /* Header dark mode */
-        [data-theme="dark"] header { background-color: rgba(12,10,9,0.95) !important; border-color: #44403c !important; }
     </style>
 </head>
 
@@ -141,29 +240,124 @@
 
     <div class="noise"></div>
 
-    <!-- Header -->
-    <header class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-stone-300">
-        <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between">
-            <div class="flex items-center gap-3">
-                <div class="w-8 h-8 bg-stone-900 rounded-lg flex items-center justify-center">
-                    <iconify-icon icon="solar:global-bold" class="text-white text-lg"></iconify-icon>
+    <!-- Main Container -->
+    <div class="max-w-[1440px] mx-auto border-x border-stone-300 relative bg-[#EAEAE5] shadow-2xl shadow-stone-200 min-h-screen flex flex-col">
+
+        <!-- Grid Guide Lines -->
+        <div class="absolute inset-0 pointer-events-none grid grid-cols-12 gap-0 z-0 h-full w-full opacity-20 hidden md:grid">
+            <div class="col-span-1 border-r border-stone-300 h-full"></div>
+            <div class="col-span-1 border-r border-stone-300 h-full"></div>
+            <div class="col-span-1 border-r border-stone-300 h-full"></div>
+            <div class="col-span-1 border-r border-stone-300 h-full"></div>
+            <div class="col-span-1 border-r border-stone-300 h-full"></div>
+            <div class="col-span-1 border-r border-stone-300 h-full"></div>
+            <div class="col-span-1 border-r border-stone-300 h-full"></div>
+            <div class="col-span-1 border-r border-stone-300 h-full"></div>
+            <div class="col-span-1 border-r border-stone-300 h-full"></div>
+            <div class="col-span-1 border-r border-stone-300 h-full"></div>
+            <div class="col-span-1 border-r border-stone-300 h-full"></div>
+        </div>
+
+        <!-- Navigation -->
+        <header class="relative z-50 border-b border-stone-300 bg-white/95 backdrop-blur-xl sticky top-0">
+            <div class="flex justify-between items-center px-6 py-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 bg-stone-900 text-white flex items-center justify-center rounded-lg shadow-md">
+                        <iconify-icon icon="solar:global-bold-duotone" class="text-xl"></iconify-icon>
+                    </div>
+                    <div>
+                        <span class="font-bold tracking-tight text-lg block leading-none text-stone-900">Meu<span class="text-stone-500">.IP</span></span>
+                        <span class="text-[10px] font-mono text-stone-500 uppercase tracking-widest">EAS Home IoT</span>
+                    </div>
                 </div>
-                <div>
-                    <h1 class="text-sm font-bold tracking-tight text-stone-900 leading-none">Meu IP</h1>
-                    <span class="text-[10px] font-mono text-stone-400 uppercase tracking-wider">EAS Home IoT</span>
+
+                <div class="flex items-center gap-3">
+                    <span class="text-xs font-mono font-medium text-stone-700 hidden sm:block" id="clock"></span>
+                    <button id="theme-toggle" onclick="toggleTheme()"
+                        class="w-9 h-9 flex items-center justify-center rounded-full border border-stone-300 hover:bg-stone-200 transition-all"
+                        aria-label="Alternar tema" title="Alternar tema">
+                        <iconify-icon id="theme-icon-sun" icon="solar:sun-bold-duotone" class="text-lg text-amber-500 hidden"></iconify-icon>
+                        <iconify-icon id="theme-icon-moon" icon="solar:moon-bold-duotone" class="text-lg text-stone-500"></iconify-icon>
+                    </button>
+                    <a href="https://eashomeiot.com.br" target="_blank" rel="noopener noreferrer"
+                        class="bg-stone-900 text-white px-5 py-2 text-xs uppercase tracking-wider rounded-full hover:bg-stone-700 transition-all btn-beam font-medium shadow-md">
+                        Painel Principal
+                    </a>
                 </div>
             </div>
-            <button id="theme-toggle" onclick="toggleTheme()"
-                class="w-9 h-9 rounded-full border border-stone-300 flex items-center justify-center hover:bg-stone-100 transition-all"
-                title="Alternar tema">
-                <iconify-icon id="theme-icon" icon="solar:sun-bold" class="text-base text-stone-600"></iconify-icon>
-            </button>
-        </div>
-    </header>
+        </header>
 
-    <!-- Main Content -->
-    <main class="max-w-5xl mx-auto">
-        <div class="bg-white/60 border-x border-stone-300 min-h-screen">
+        <!-- Hero Section -->
+        <section class="relative z-10 border-b border-stone-300 overflow-hidden bg-grid">
+            <div class="absolute top-[-10%] right-[-5%] w-[500px] h-[500px] bg-gradient-to-br from-stone-200 to-transparent rounded-full blur-3xl animate-float opacity-50 pointer-events-none"></div>
+            <div class="absolute bottom-[-10%] left-[-5%] w-[400px] h-[400px] bg-gradient-to-tr from-white to-stone-300/50 rounded-full blur-3xl pointer-events-none"></div>
+
+            <div class="relative z-10 px-6 md:px-12 py-14 md:py-20">
+                <div class="max-w-3xl">
+                    <div class="inline-flex items-center gap-2 mb-6 reveal">
+                        <span class="w-2 h-2 bg-teal-500 rounded-full"></span>
+                        <span class="text-xs font-mono uppercase tracking-widest text-stone-600">meuip.eashomeiot.com.br</span>
+                    </div>
+
+                    <h1 class="text-5xl md:text-7xl font-bold tracking-tighter leading-[0.9] mb-6 text-stone-900 reveal delay-100">
+                        Seu IP,<br>
+                        <span class="text-stone-400">em detalhes.</span>
+                    </h1>
+
+                    <p class="text-lg text-stone-600 max-w-xl leading-relaxed reveal delay-200">
+                        Descubra seu endereço IP, localização, provedor, diagnóstico IPv6 e informações completas da sua conexão.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Marquee Divider -->
+        <div class="border-b border-stone-300 bg-stone-100/50 py-3 overflow-hidden">
+            <div class="animate-marquee whitespace-nowrap">
+                <span class="mx-6 text-[10px] font-mono uppercase tracking-widest text-stone-500 font-medium">IPv4</span>
+                <span class="mx-3 text-stone-400">&bull;</span>
+                <span class="mx-6 text-[10px] font-mono uppercase tracking-widest text-stone-500 font-medium">IPv6</span>
+                <span class="mx-3 text-stone-400">&bull;</span>
+                <span class="mx-6 text-[10px] font-mono uppercase tracking-widest text-stone-500 font-medium">Geolocalização</span>
+                <span class="mx-3 text-stone-400">&bull;</span>
+                <span class="mx-6 text-[10px] font-mono uppercase tracking-widest text-stone-500 font-medium">ISP</span>
+                <span class="mx-3 text-stone-400">&bull;</span>
+                <span class="mx-6 text-[10px] font-mono uppercase tracking-widest text-stone-500 font-medium">DNS Reverso</span>
+                <span class="mx-3 text-stone-400">&bull;</span>
+                <span class="mx-6 text-[10px] font-mono uppercase tracking-widest text-teal-600 font-medium">Diagnóstico IPv6</span>
+                <span class="mx-3 text-stone-400">&bull;</span>
+                <span class="mx-6 text-[10px] font-mono uppercase tracking-widest text-stone-500 font-medium">Cloudflare</span>
+                <span class="mx-3 text-stone-400">&bull;</span>
+                <span class="mx-6 text-[10px] font-mono uppercase tracking-widest text-stone-500 font-medium">Consulta IP</span>
+                <span class="mx-3 text-stone-400">&bull;</span>
+                <span class="mx-6 text-[10px] font-mono uppercase tracking-widest text-stone-500 font-medium">User-Agent</span>
+                <span class="mx-3 text-stone-400">&bull;</span>
+                <!-- Duplicate for seamless loop -->
+                <span class="mx-6 text-[10px] font-mono uppercase tracking-widest text-stone-500 font-medium">IPv4</span>
+                <span class="mx-3 text-stone-400">&bull;</span>
+                <span class="mx-6 text-[10px] font-mono uppercase tracking-widest text-stone-500 font-medium">IPv6</span>
+                <span class="mx-3 text-stone-400">&bull;</span>
+                <span class="mx-6 text-[10px] font-mono uppercase tracking-widest text-stone-500 font-medium">Geolocalização</span>
+                <span class="mx-3 text-stone-400">&bull;</span>
+                <span class="mx-6 text-[10px] font-mono uppercase tracking-widest text-stone-500 font-medium">ISP</span>
+                <span class="mx-3 text-stone-400">&bull;</span>
+                <span class="mx-6 text-[10px] font-mono uppercase tracking-widest text-stone-500 font-medium">DNS Reverso</span>
+                <span class="mx-3 text-stone-400">&bull;</span>
+                <span class="mx-6 text-[10px] font-mono uppercase tracking-widest text-teal-600 font-medium">Diagnóstico IPv6</span>
+                <span class="mx-3 text-stone-400">&bull;</span>
+                <span class="mx-6 text-[10px] font-mono uppercase tracking-widest text-stone-500 font-medium">Cloudflare</span>
+                <span class="mx-3 text-stone-400">&bull;</span>
+                <span class="mx-6 text-[10px] font-mono uppercase tracking-widest text-stone-500 font-medium">Consulta IP</span>
+                <span class="mx-3 text-stone-400">&bull;</span>
+                <span class="mx-6 text-[10px] font-mono uppercase tracking-widest text-stone-500 font-medium">User-Agent</span>
+                <span class="mx-3 text-stone-400">&bull;</span>
+            </div>
+        </div>
+
+        <!-- ======================== -->
+        <!-- MEU IP CONTENT           -->
+        <!-- ======================== -->
+        <section class="relative z-10 flex-1">
 
             <!-- Meu IP Header -->
             <div class="p-6 md:p-8 border-b border-stone-300 bg-gradient-to-r from-teal-50/80 to-stone-50/80 backdrop-blur-sm meuip-gradient">
@@ -408,37 +602,80 @@
 
             </div><!-- /meuip-data -->
 
-        </div>
-    </main>
+        </section>
 
-    <!-- Footer -->
-    <footer class="max-w-5xl mx-auto border-x border-t border-stone-300 bg-white/40 py-4 px-6 text-center">
-        <span class="text-[10px] font-mono uppercase tracking-widest text-stone-400">EAS Home IoT</span>
-    </footer>
+        <!-- Footer -->
+        <footer class="bg-stone-900 text-stone-400 py-12 px-6 md:px-12 relative overflow-hidden mt-auto border-t border-stone-700">
+            <div class="absolute bottom-0 left-0 w-full overflow-hidden pointer-events-none opacity-5">
+                <h1 class="text-[15vw] font-bold leading-none text-white whitespace-nowrap tracking-tighter">MEU IP</h1>
+            </div>
 
+            <div class="relative z-10 flex flex-col md:flex-row justify-between items-start md:items-end gap-8">
+                <div>
+                    <h4 class="text-xl font-bold text-white tracking-tight mb-2">EAS Home IoT</h4>
+                    <p class="text-sm font-light max-w-md text-stone-400">
+                        Descubra seu endereço IP, localização e informações completas da sua conexão. Infraestrutura local, controle total.
+                    </p>
+                </div>
+                <div class="text-right">
+                    <div class="text-xs font-mono text-stone-400 mb-2">meuip.eashomeiot.com.br</div>
+                    <div class="text-xs font-mono text-stone-500">&copy; 2026 EAS Home IoT</div>
+                </div>
+            </div>
+        </footer>
+
+    </div>
+
+    <!-- Scripts -->
     <script>
-        // ========== Theme Toggle ==========
-        function toggleTheme() {
-            var html = document.documentElement;
-            var isDark = html.getAttribute('data-theme') === 'dark';
-            if (isDark) {
-                html.removeAttribute('data-theme');
-                localStorage.setItem('meuip-theme', 'light');
-            } else {
-                html.setAttribute('data-theme', 'dark');
-                localStorage.setItem('meuip-theme', 'dark');
-            }
-            updateThemeIcon();
-        }
-
-        function updateThemeIcon() {
+        // ===========================
+        // DARK MODE TOGGLE
+        // ===========================
+        function updateThemeIcons() {
             var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-            var icon = document.getElementById('theme-icon');
-            icon.setAttribute('icon', isDark ? 'solar:moon-bold' : 'solar:sun-bold');
+            var sun = document.getElementById('theme-icon-sun');
+            var moon = document.getElementById('theme-icon-moon');
+            if (sun && moon) {
+                sun.classList.toggle('hidden', !isDark);
+                moon.classList.toggle('hidden', isDark);
+            }
         }
-        updateThemeIcon();
 
-        // ========== Reveal on Scroll ==========
+        function toggleTheme() {
+            var current = document.documentElement.getAttribute('data-theme');
+            var next = current === 'dark' ? 'light' : 'dark';
+            if (next === 'dark') {
+                document.documentElement.setAttribute('data-theme', 'dark');
+            } else {
+                document.documentElement.removeAttribute('data-theme');
+            }
+            localStorage.setItem('meuip-theme', next);
+            updateThemeIcons();
+        }
+
+        document.addEventListener('DOMContentLoaded', updateThemeIcons);
+
+        // ===========================
+        // CLOCK
+        // ===========================
+        function updateClock() {
+            var now = new Date();
+            var dias = ['DOM', 'SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SAB'];
+            var meses = ['JAN', 'FEV', 'MAR', 'ABR', 'MAI', 'JUN', 'JUL', 'AGO', 'SET', 'OUT', 'NOV', 'DEZ'];
+            var dia = dias[now.getDay()];
+            var num = String(now.getDate()).padStart(2, '0');
+            var mes = meses[now.getMonth()];
+            var hora = String(now.getHours()).padStart(2, '0');
+            var min = String(now.getMinutes()).padStart(2, '0');
+            var el = document.getElementById('clock');
+            if (el) el.textContent = dia + ', ' + num + ' ' + mes + ' ' + now.getFullYear() + ' \u2022 ' + hora + ':' + min;
+        }
+        updateClock();
+        setInterval(updateClock, 30000);
+
+        // ===========================
+        // REVEAL ON SCROLL
+        // ===========================
         var observer = new IntersectionObserver(function(entries) {
             entries.forEach(function(entry) {
                 if (entry.isIntersecting) {
@@ -452,12 +689,16 @@
         }
         observeReveals();
 
-        // ========== API Endpoints ==========
+        // ===========================
+        // API ENDPOINTS
+        // ===========================
         var MEUIP_API = 'https://n8n.eashomeiot.com.br/webhook/ip';
         var MEUIP_TEST_API = 'https://n8n.eashomeiot.com.br/webhook/ip/test';
         var MEUIP_LOOKUP_API = 'https://n8n.eashomeiot.com.br/webhook/ip/lookup';
 
-        // ========== Encoding Fix ==========
+        // ===========================
+        // ENCODING FIX
+        // ===========================
         var _mojibakeMap = null;
         function fixEncoding(str) {
             if (!str || typeof str !== 'string') return str;
@@ -504,7 +745,9 @@
                 : 'meuip-badge-no px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider rounded-full bg-stone-100 text-stone-400';
         }
 
-        // ========== Main Data Load ==========
+        // ===========================
+        // MAIN DATA LOAD
+        // ===========================
         function loadMeuIPData() {
             var ico = document.getElementById('meuip-refresh-icon');
             if (ico) ico.classList.add('animate-spin');
@@ -620,7 +863,9 @@
                 });
         }
 
-        // ========== IP View Toggle ==========
+        // ===========================
+        // IP VIEW TOGGLE
+        // ===========================
         function switchIPView(version) {
             var v4 = window._meuipV4 || null;
             var v6 = window._meuipV6 || null;
@@ -645,7 +890,9 @@
             }
         }
 
-        // ========== Copy IP ==========
+        // ===========================
+        // COPY IP
+        // ===========================
         function copyIP() {
             var ip = document.getElementById('meuip-ip-main').textContent;
             if (!ip || ip === '--' || ip === 'Não detectado') return;
@@ -658,7 +905,9 @@
             });
         }
 
-        // ========== IP Lookup ==========
+        // ===========================
+        // IP LOOKUP
+        // ===========================
         function lookupIP() {
             var input = document.getElementById('meuip-lookup-input');
             var resultEl = document.getElementById('meuip-lookup-result');
@@ -696,7 +945,9 @@
 
         document.getElementById('meuip-lookup-input').addEventListener('keydown', function(e) { if (e.key === 'Enter') lookupIP(); });
 
-        // ========== Init ==========
+        // ===========================
+        // INIT
+        // ===========================
         loadMeuIPData();
         setInterval(loadMeuIPData, 5 * 60 * 1000);
     </script>
